@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>TrendRadar 2026 — Trendy dla sieci handlowych PL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0B0C10;
+    --surface: #13141A;
+    --surface2: #1C1D26;
+    --border: rgba(255,255,255,0.08);
+    --accent: #7B61FF;
+    --accent2: #00D4AA;
+    --text: #F0F0F5;
+    --muted: #6B7280;
+    --sweets: #FF6B6B;
+    --toys: #4ECDC4;
+    --cosm: #C084FC;
+    --net-dealz: #E53E3E;
+    --net-carrefour: #2B6CB0;
+    --net-auchan: #C05621;
+    --net-lidl: #276749;
+    --net-biedronka: #744210;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    padding: 24px 16px 0;
+    background: linear-gradient(180deg, rgba(123,97,255,0.12) 0%, transparent 100%);
+    position: relative;
+  }
+  .header::after {
+    content:'';
+    position:absolute; bottom:0; left:16px; right:16px;
+    height:1px; background:var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    background: linear-gradient(90deg, #A78BFA, #60A5FA, #34D399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: inline-block;
+  }
+  .logo-badge {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: #A78BFA;
+    margin-left: 8px;
+    vertical-align: middle;
+    -webkit-text-fill-color: #A78BFA;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: rgba(0,212,170,0.08);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 10px;
+    font-size: 11px;
+    color: #34D399;
+  }
+  .status-bar.loading { color: #FCD34D; background: rgba(252,211,77,0.08); border-color: rgba(252,211,77,0.2); }
+  .status-bar.error { color: #F87171; background: rgba(248,113,113,0.08); border-color: rgba(248,113,113,0.2); }
+  .status-dot { width:6px; height:6px; border-radius:50%; background:currentColor; flex-shrink:0; }
+  .status-dot.pulse { animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* Stats row */
+  .stats-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat-box {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .stat-val { font-family:'Syne',sans-serif; font-size:17px; font-weight:800; color:#A78BFA; }
+  .stat-label { font-size:9px; color:var(--muted); margin-top:2px; }
+
+  /* Filter tabs */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+    padding-bottom: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filter-row::-webkit-scrollbar { display:none; }
+  .filter-btn {
+    padding: 7px 14px;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .filter-btn.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  /* Main content */
+  .content {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Refresh button */
+  .refresh-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(123,97,255,0.4);
+    background: rgba(123,97,255,0.1);
+    color: #A78BFA;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .refresh-btn:hover { background: rgba(123,97,255,0.2); }
+  .refresh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Trend Card */
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    animation: slideUp 0.4s ease both;
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  .card-stripe { height: 3px; }
+  .card-body { padding: 16px; }
+
+  /* Card header */
+  .card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .cat-badge {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; padding: 3px 9px; border-radius: 20px;
+    display: inline-block;
+  }
+  .card-origin { font-size: 10px; color: var(--muted); margin-top: 5px; }
+  .card-name { font-family:'Syne',sans-serif; font-size:17px; font-weight:800; color:var(--text); margin-bottom:8px; line-height:1.3; }
+  .card-desc { font-size:13px; color:#B0B0C0; line-height:1.7; margin-bottom:12px; }
+
+  /* Heat ring */
+  .heat-ring-wrap { position:relative; width:48px; height:48px; flex-shrink:0; }
+  .heat-ring-label { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .heat-val { font-size:12px; font-weight:800; line-height:1; }
+  .heat-sub { font-size:8px; color:var(--muted); }
+
+  /* Networks */
+  .networks { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; }
+  .net-badge { font-size:10px; font-weight:700; color:#fff; padding:2px 9px; border-radius:20px; }
+
+  /* Timing */
+  .timing-box {
+    background: rgba(252,211,77,0.08);
+    border: 1px solid rgba(252,211,77,0.25);
+    border-radius: 8px;
+    padding: 8px 11px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #FCD34D;
+  }
+  .why-text { font-size:11px; color:var(--muted); font-style:italic; margin-bottom:12px; }
+
+  /* Products toggle */
+  .toggle-btn {
+    width:100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    margin-bottom: 0;
+  }
+  .toggle-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+  /* Products list */
+  .products-list { margin-top: 10px; display:flex; flex-direction:column; gap:6px; }
+  .product-row {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+  }
+  .product-name { font-size:12px; font-weight:600; color:var(--text); margin-bottom:7px; }
+
+  /* Sourcing box */
+  .sourcing-box {
+    margin-top: 10px;
+    padding: 11px 12px;
+    background: rgba(123,97,255,0.06);
+    border: 1px solid rgba(123,97,255,0.2);
+    border-radius: 10px;
+  }
+  .sourcing-title { font-size:10px; font-weight:700; color:#A78BFA; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px; }
+  .sourcing-text { font-size:12px; color:#B0B0C0; line-height:1.6; }
+
+  /* Link buttons */
+  .link-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .btn-google {
+    font-size:11px; font-weight:700; color:#fff;
+    background:#1A73E8; padding:5px 11px; border-radius:20px;
+    text-decoration:none; display:inline-flex; align-items:center; gap:4px;
+    transition: opacity 0.15s;
+  }
+  .btn-google:hover { opacity:0.85; }
+  .btn-dist {
+    font-size:11px; font-weight:600; color:#A78BFA;
+    background:rgba(167,139,250,0.12); padding:5px 11px; border-radius:20px;
+    text-decoration:none; display:inline-flex; align-items:center; gap:4px;
+    border:1px solid rgba(167,139,250,0.25);
+    transition: opacity 0.15s;
+  }
+  .btn-dist:hover { opacity:0.8; }
+
+  /* Offer button */
+  .offer-btn {
+    width:100%; margin-top:10px; padding:12px;
+    border-radius:10px; border:none;
+    background:linear-gradient(135deg,#7B61FF,#5B4FCF);
+    color:#fff; font-size:13px; font-weight:700;
+    font-family:'DM Sans',sans-serif;
+    cursor:pointer; transition:opacity 0.2s;
+    box-shadow: 0 4px 16px rgba(123,97,255,0.35);
+  }
+  .offer-btn:hover { opacity:0.9; }
+
+  /* Modal */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.75);
+    z-index:1000; display:flex; align-items:flex-end;
+  }
+  .modal {
+    background:#1C1D26; border-radius:20px 20px 0 0;
+    width:100%; max-height:88vh; overflow:auto; padding:20px;
+    border-top:1px solid var(--border);
+  }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .modal-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:800; }
+  .modal-close {
+    background:var(--surface2); border:none; border-radius:50%;
+    width:32px; height:32px; font-size:16px; cursor:pointer; color:var(--text);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal-net-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  .modal-net-btn {
+    padding:6px 13px; border-radius:20px; border:none;
+    font-size:12px; font-weight:700; font-family:'DM Sans',sans-serif;
+    cursor:pointer; transition:all 0.15s;
+  }
+  .offer-text {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:16px; font-size:13px;
+    line-height:1.8; color:var(--text); white-space:pre-wrap; margin-bottom:12px;
+    font-family:'DM Sans',sans-serif;
+  }
+  .copy-btn {
+    width:100%; padding:14px; background:linear-gradient(135deg,#7B61FF,#5B4FCF);
+    color:#fff; border:none; border-radius:12px;
+    font-size:14px; font-weight:800; font-family:'DM Sans',sans-serif;
+    cursor:pointer; transition:all 0.2s;
+    box-shadow:0 4px 16px rgba(123,97,255,0.35);
+  }
+  .copy-btn.copied { background:linear-gradient(135deg,#059669,#047857); }
+
+  /* Skeleton loading */
+  .skeleton-card {
+    background:var(--surface); border-radius:16px;
+    border:1px solid var(--border); padding:16px;
+    animation:shimmer 1.5s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%,100%{opacity:1} 50%{opacity:0.5}
+  }
+  .skel-line {
+    background:var(--surface2); border-radius:6px; margin-bottom:8px;
+  }
+
+  /* Empty/error states */
+  .empty-state {
+    text-align:center; padding:48px 20px;
+  }
+  .empty-icon { font-size:48px; margin-bottom:16px; }
+  .empty-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; margin-bottom:8px; }
+  .empty-sub { font-size:13px; color:var(--muted); margin-bottom:24px; line-height:1.6; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <span class="logo">📡 TrendRadar</span>
+    <span class="logo-badge">2026</span>
+  </div>
+  <div class="subtitle">Automatyczne trendy dla sieci handlowych PL · odświeżane co 24h</div>
+
+  <div class="status-bar loading" id="statusBar">
+    <div class="status-dot pulse" id="statusDot"></div>
+    <span id="statusText">Pobieranie aktualnych trendów…</span>
+  </div>
+
+  <div class="stats-row" id="statsRow" style="display:none">
+    <div class="stat-box">
+      <div class="stat-val" id="statTrends">—</div>
+      <div class="stat-label">Trendów</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="statUpdate">—</div>
+      <div class="stat-label">Ostatnia aktualizacja</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="statNext">—</div>
+      <div class="stat-label">Następna</div>
+    </div>
+  </div>
+
+  <div class="filter-row" id="filterRow">
+    <button class="filter-btn active" data-cat="all" onclick="setFilter(this)">🔍 Wszystkie</button>
+    <button class="filter-btn" data-cat="sweets" onclick="setFilter(this)">🍬 Słodycze</button>
+    <button class="filter-btn" data-cat="toys" onclick="setFilter(this)">🧸 Zabawki</button>
+    <button class="filter-btn" data-cat="cosmetics" onclick="setFilter(this)">💄 Kosmetyki</button>
+  </div>
+</div>
+
+<div class="content" id="content">
+  <!-- Skeleton loaders -->
+  ${[1,2,3].map(() => `
+  <div class="skeleton-card">
+    <div class="skel-line" style="height:14px;width:70px"></div>
+    <div class="skel-line" style="height:20px;width:90%;margin-top:12px"></div>
+    <div class="skel-line" style="height:14px;width:100%"></div>
+    <div class="skel-line" style="height:14px;width:80%"></div>
+  </div>`).join('')}
+</div>
+
+<!-- Offer Modal -->
+<div class="modal-overlay" id="modal" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✉️ Oferta dla kupca</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px">
+      Trend: <strong id="modalTrendName" style="color:var(--text)"></strong>
+    </div>
+    <div class="modal-net-row" id="modalNets"></div>
+    <div class="offer-text" id="offerText"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyOffer()">📋 Kopiuj ofertę</button>
+  </div>
+</div>
+
+<script>
+const NET_COLORS = {
+  Dealz:'#E53E3E', Carrefour:'#2B6CB0', Auchan:'#C05621', Lidl:'#276749', Biedronka:'#744210'
+};
+const CAT_CONFIG = {
+  sweets:  { label:'🍬 Słodycze',  color:'#FF6B6B', bg:'rgba(255,107,107,0.12)' },
+  toys:    { label:'🧸 Zabawki',   color:'#4ECDC4', bg:'rgba(78,205,196,0.12)' },
+  cosmetics:{ label:'💄 Kosmetyki', color:'#C084FC', bg:'rgba(192,132,252,0.12)' },
+};
+
+// ── Config ────────────────────────────────────────────────────────────────────
+// Gdy hostujesz na Vercel, zostaw jako '/api/trends'
+// Dla lokalnego dev: 'http://localhost:3000/api/trends'
+const API_URL = '/api/trends';
+
+let allTrends = [];
+let currentFilter = 'all';
+let currentOfferTrend = null;
+let currentOfferNet = 'Dealz';
+
+// ── Fetch trends ──────────────────────────────────────────────────────────────
+async function fetchTrends(forceRefresh = false) {
+  setStatus('loading', 'Pobieranie aktualnych trendów…');
+  document.getElementById('statsRow').style.display = 'none';
+
+  try {
+    const url = forceRefresh ? `${API_URL}?refresh=1` : API_URL;
+    const res = await fetch(url);
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    if (data.error && !data.trends) throw new Error(data.error);
+
+    allTrends = data.trends || [];
+
+    // Update stats
+    document.getElementById('statTrends').textContent = allTrends.length;
+    const lastUp = data.lastUpdated ? new Date(data.lastUpdated) : new Date();
+    const nextUp = data.nextUpdate ? new Date(data.nextUpdate) : null;
+    document.getElementById('statUpdate').textContent = lastUp.toLocaleTimeString('pl-PL', {hour:'2-digit',minute:'2-digit'});
+    document.getElementById('statNext').textContent = nextUp
+      ? nextUp.toLocaleTimeString('pl-PL', {hour:'2-digit',minute:'2-digit'})
+      : '~' + new Date(lastUp.getTime() + 24*60*60*1000).toLocaleTimeString('pl-PL', {hour:'2-digit',minute:'2-digit'});
+    document.getElementById('statsRow').style.display = 'flex';
+
+    const cached = data.cached ? ' (z cache)' : ' (nowe)';
+    const stale = data.stale ? ' ⚠️ Błąd odświeżania' : '';
+    setStatus('ok', `✅ ${allTrends.length} trendów załadowanych${cached}${stale} · ${lastUp.toLocaleDateString('pl-PL')}`);
+
+    renderTrends();
+  } catch (err) {
+    setStatus('error', `⚠️ Błąd: ${err.message}`);
+    renderError(err.message);
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function renderTrends() {
+  const filtered = currentFilter === 'all' ? allTrends : allTrends.filter(t => t.category === currentFilter);
+  const content = document.getElementById('content');
+
+  if (filtered.length === 0) {
+    content.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">Brak trendów</div>
+        <div class="empty-sub">Brak trendów w tej kategorii.<br>Spróbuj odświeżyć dane.</div>
+        <button class="refresh-btn" onclick="fetchTrends(true)">🔄 Odśwież teraz</button>
+      </div>`;
+    return;
+  }
+
+  content.innerHTML = filtered.map((t, i) => buildCard(t, i)).join('') + `
+    <button class="refresh-btn" id="refreshBtn" onclick="forceRefresh()" style="margin-top:4px">
+      🔄 Pobierz świeże trendy teraz
+    </button>`;
+}
+
+function buildCard(t, idx) {
+  const cat = CAT_CONFIG[t.category] || CAT_CONFIG.sweets;
+  const heat = Math.min(100, Math.max(0, t.heat || 50));
+  const heatColor = heat >= 90 ? '#FF2D00' : heat >= 80 ? '#FF6B00' : heat >= 65 ? '#FF9500' : '#34C759';
+  const r = 18, circ = 2 * Math.PI * r, dash = (heat / 100) * circ;
+
+  const networks = (t.networks || []).map(n =>
+    `<span class="net-badge" style="background:${NET_COLORS[n]||'#555'}">${n}</span>`
+  ).join('');
+
+  const products = (t.products || []).map((p, pi) => {
+    const searchQ = encodeURIComponent(p + ' wholesale 2026');
+    const googleUrl = `https://www.google.com/search?q=${searchQ}&tbs=qdr:m`;
+    return `
+      <div class="product-row">
+        <div class="product-name">${pi+1}. ${escHtml(p)}</div>
+        <div class="link-row">
+          <a href="${googleUrl}" target="_blank" rel="noopener" class="btn-google">🔍 Google 30 dni</a>
+        </div>
+      </div>`;
+  }).join('');
+
+  const searchUrl = t.searchUrl || `https://www.google.com/search?q=${encodeURIComponent(t.name+' wholesale trend 2026')}&tbs=qdr:m`;
+
+  return `
+    <div class="card" style="animation-delay:${idx*60}ms">
+      <div class="card-stripe" style="background:linear-gradient(90deg,${cat.color},${cat.color}55)"></div>
+      <div class="card-body">
+        <div class="card-header">
+          <div>
+            <span class="cat-badge" style="color:${cat.color};background:${cat.bg}">${cat.label}</span>
+            <div class="card-origin">📍 ${escHtml(t.origin||'')}</div>
+          </div>
+          <div class="heat-ring-wrap">
+            <svg width="48" height="48" style="transform:rotate(-90deg)">
+              <circle cx="24" cy="24" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+              <circle cx="24" cy="24" r="${r}" fill="none" stroke="${heatColor}" stroke-width="4"
+                stroke-dasharray="${dash} ${circ-dash}" stroke-linecap="round"/>
+            </svg>
+            <div class="heat-ring-label">
+              <span class="heat-val" style="color:${heatColor}">${heat}</span>
+              <span class="heat-sub">HEAT</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-name">${escHtml(t.name)}</div>
+        <div class="card-desc">${escHtml(t.description||'')}</div>
+        <div class="networks">${networks}</div>
+        <div class="timing-box">⚡ ${escHtml(t.timing||'')}</div>
+        <div class="why-text">💡 ${escHtml(t.whyItWorks||'')}</div>
+
+        <button class="toggle-btn" id="toggle-${idx}" onclick="toggleProducts(${idx})">
+          ▼ Pokaż ${(t.products||[]).length} produktów z linkami
+        </button>
+        <div id="products-${idx}" style="display:none">
+          <div class="products-list">${products}</div>
+          <div class="sourcing-box">
+            <div class="sourcing-title">🔗 Sourcing</div>
+            <div class="sourcing-text">${escHtml(t.sourcing||'')}</div>
+            <div style="margin-top:8px">
+              <a href="${searchUrl}" target="_blank" rel="noopener" class="btn-google">
+                🔍 Szukaj Google (ostatni miesiąc)
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <button class="offer-btn" onclick="openOffer(${idx})">✉️ Generuj ofertę dla kupca</button>
+      </div>
+    </div>`;
+}
+
+function renderError(msg) {
+  document.getElementById('content').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">⚠️</div>
+      <div class="empty-title">Błąd połączenia</div>
+      <div class="empty-sub" style="color:#F87171">${escHtml(msg)}</div>
+      <button class="refresh-btn" onclick="fetchTrends(true)" style="margin-top:16px">🔄 Spróbuj ponownie</button>
+    </div>`;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function setStatus(type, text) {
+  const bar = document.getElementById('statusBar');
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  bar.className = 'status-bar ' + type;
+  dot.className = 'status-dot' + (type === 'loading' ? ' pulse' : '');
+  txt.textContent = text;
+}
+
+function setFilter(btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.dataset.cat;
+  renderTrends();
+}
+
+function toggleProducts(idx) {
+  const el = document.getElementById(`products-${idx}`);
+  const btn = document.getElementById(`toggle-${idx}`);
+  const t = allTrends.filter(x => currentFilter === 'all' || x.category === currentFilter)[idx];
+  const count = (t?.products || []).length;
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+    btn.textContent = `▲ Ukryj produkty (${count})`;
+    btn.style.color = 'var(--text)';
+  } else {
+    el.style.display = 'none';
+    btn.textContent = `▼ Pokaż ${count} produktów z linkami`;
+    btn.style.color = 'var(--muted)';
+  }
+}
+
+function forceRefresh() {
+  const btn = document.getElementById('refreshBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Pobieranie…'; }
+  fetchTrends(true);
+}
+
+// ── Offer Modal ───────────────────────────────────────────────────────────────
+function openOffer(idx) {
+  const filtered = currentFilter === 'all' ? allTrends : allTrends.filter(t => t.category === currentFilter);
+  currentOfferTrend = filtered[idx];
+  currentOfferNet = 'Dealz';
+
+  document.getElementById('modalTrendName').textContent = currentOfferTrend.name;
+  renderModalNets();
+  renderOfferText();
+  document.getElementById('modal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function renderModalNets() {
+  const nets = ['Dealz','Carrefour','Auchan','Lidl','Biedronka'];
+  document.getElementById('modalNets').innerHTML = nets.map(n => `
+    <button class="modal-net-btn"
+      style="background:${n===currentOfferNet?NET_COLORS[n]:'rgba(255,255,255,0.08)'};color:${n===currentOfferNet?'#fff':'#aaa'}"
+      onclick="selectNet('${n}')">${n}</button>`).join('');
+}
+
+function selectNet(net) {
+  currentOfferNet = net;
+  renderModalNets();
+  renderOfferText();
+}
+
+function renderOfferText() {
+  const t = currentOfferTrend;
+  if (!t) return;
+  const text = `Szanowny Panie/Pani Kupco,
+
+Chciałbym zaprezentować "${t.name}" — aktualny trend 2026, który w tej chwili jest viralowy na TikToku i wchodzi na rynek europejski.
+
+${t.whyItWorks || ''}
+
+Trend pochodzi z: ${t.origin || ''}. Timing: ${t.timing || ''}.
+
+Dysponuję próbkami i jestem gotowy omówić warunki listingu lub akcji in-out w ${currentOfferNet}. Proszę o wyznaczenie krótkiego spotkania lub rozmowy telefonicznej.
+
+Z poważaniem,
+[Twoje imię]
+[Telefon / e-mail]`;
+
+  document.getElementById('offerText').textContent = text;
+  const copyBtn = document.getElementById('copyBtn');
+  copyBtn.textContent = '📋 Kopiuj ofertę';
+  copyBtn.className = 'copy-btn';
+}
+
+function copyOffer() {
+  const text = document.getElementById('offerText').textContent;
+  navigator.clipboard?.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ Skopiowano!';
+    btn.className = 'copy-btn copied';
+    setTimeout(() => {
+      btn.textContent = '📋 Kopiuj ofertę';
+      btn.className = 'copy-btn';
+    }, 2500);
+  });
+}
+
+// Close modal on overlay click
+document.getElementById('modal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+fetchTrends();
+</script>
+</body>
+</html>

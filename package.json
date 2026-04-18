@@ -1,0 +1,13 @@
+{
+  "name": "trendradar-pl",
+  "version": "1.0.0",
+  "description": "TrendRadar — automatyczny monitoring trendów dla sieci handlowych PL",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "vercel": "^34.0.0"
+  }
+}

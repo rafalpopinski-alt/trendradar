@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "api/trends.js", "use": "@vercel/node" },
+    { "src": "public/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/api/trends", "dest": "/api/trends.js" },
+    { "src": "/(.*)", "dest": "/public/$1" }
+  ]
+}
