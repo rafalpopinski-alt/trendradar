@@ -17,7 +17,7 @@ export default async function handler(req, res) {
       headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
         model: "claude-haiku-4-5-20251001",
-        max_tokens: 1500,
+        max_tokens: 2500,
         messages: [{ role: "user", content: `Podaj 6 trendów (2 sweets, 2 toys, 2 cosmetics) dla polskich sieci handlowych 2026. Tylko JSON array: [{"name":"nazwa","category":"sweets|toys|cosmetics","heat":85,"origin":"skąd","description":"opis po polsku","products":["p1","p2","p3"],"networks":["Dealz","Carrefour"],"timing":"kiedy","sourcing":"gdzie kupić","whyItWorks":"dlaczego","searchUrl":"https://www.google.com/search?q=nazwa+wholesale+2026&tbs=qdr:m"}]` }]
       }),
     });
